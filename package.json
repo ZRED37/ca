@@ -1,0 +1,28 @@
+{
+  "name": "caminho-de-viagem",
+  "version": "1.0.0",
+  "description": "Uma aplicação web completa para explorar e comparar destinos de viagem com sistema avançado de mapas interativos do Google Maps.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server/serve.js",
+    "dev": "node server/serve.js",
+    "add": "node add-destino.js",
+    "optimize-images": "node scripts/optimize-images.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "minimist": "^1.2.8",
+    "sqlite3": "^5.1.7"
+    ,
+    "sharp": "^0.32.0"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

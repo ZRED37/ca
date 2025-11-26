@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Explorar Destinos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <!-- Leaflet.markercluster CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="banner-wrap">
+      <img 
+        src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=60" 
+        srcset="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=50 600w, https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=70 1200w, https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1600&q=80 1600w"
+        sizes="(max-width: 900px) 100vw, 1600px"
+        alt="Banner Minas Gerais" class="banner-img" loading="lazy" decoding="async">
+      <div class="banner-overlay">
+        <div class="header-inner">
+          <h1>🏛️ Destinos Turísticos</h1>
+          <p class="subtitle">Explore cidades e pontos turísticos do Brasil e do mundo</p>
+
+          <div class="search-row">
+            <input class="search-input" type="text" id="pesquisa" placeholder="Buscar por cidade ou tipo..." onkeyup="filtrarDestinos()">
+            <button onclick="filtrarMinasGerais()" class="btn-mg">🏛️ Apenas MG</button>
+          </div>
+
+          <div class="filtros">
+            <label class="filtro-pill"><input type="checkbox" onchange="filtrarDestinos()" value="praia" checked> Praia</label>
+            <label class="filtro-pill"><input type="checkbox" onchange="filtrarDestinos()" value="montanha" checked> Montanha</label>
+            <label class="filtro-pill"><input type="checkbox" onchange="filtrarDestinos()" value="cidade" checked> Cidade</label>
+            <label class="filtro-pill"><input type="checkbox" onchange="filtrarDestinos()" value="campo" checked> Campo</label>
+            <label class="filtro-pill"><input type="checkbox" onchange="filtrarDestinos()" value="histórico" checked> Histórico</label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="destinos" id="destinos">
+    <!-- Cards são adicionados via JavaScript -->
+  </section>
+
+  <section class="grafico-section">
+    <h2>📊 Gastos Detalhados por Categoria (Hotel, Restaurante, Viagem)</h2>
+    <canvas id="graficoPrecos" width="600" height="300"></canvas>
+  </section>
+
+  <section class="formulario-section">
+    <h2>➕ Adicionar Nova Cidade de MG</h2>
+    <form onsubmit="adicionarDestino(event)" class="form-destino">
+      <div class="form-group">
+        <label for="nome">Nome da Cidade:</label>
+        <input type="text" id="nome" name="nome" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="tipo">Tipo:</label>
+        <select id="tipo" name="tipo" required>
+          <option value="">Selecione...</option>
+          <option value="praia">Praia</option>
+          <option value="montanha">Montanha</option>
+          <option value="cidade">Cidade</option>
+          <option value="campo">Campo</option>
+          <option value="histórico">Histórico</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label for="preco">Preço Médio Total (R$):</label>
+        <input type="number" id="preco" name="preco" min="0" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="hotel_preco">Preço do Hotel (R$):</label>
+        <input type="number" id="hotel_preco" name="hotel_preco" min="0" value="0">
+      </div>
+      
+      <div class="form-group">
+        <label for="restaurante_preco">Preço do Restaurante (R$):</label>
+        <input type="number" id="restaurante_preco" name="restaurante_preco" min="0" value="0">
+      </div>
+      
+      <div class="form-group">
+        <label for="viagem_preco">Preço da Viagem (R$):</label>
+        <input type="number" id="viagem_preco" name="viagem_preco" min="0" value="0">
+      </div>
+      
+      <div class="form-group">
+        <label for="mapa">Query do Mapa (ex: São+Paulo+SP):</label>
+        <input type="text" id="mapa" name="mapa" placeholder="São+Paulo+SP" required>
+      </div>
+      
+      <button type="submit" class="btn-adicionar">Adicionar Cidade de MG</button>
+    </form>
+  </section>
+
+  <section class="mapa-section">
+    <h2>🗺️ Mapa Interativo das Cidades de Minas Gerais</h2>
+    <div class="mapa-container">
+      <!-- Sidebar com legendas e controles -->
+      <aside id="map-sidebar" class="map-sidebar">
+        <h3>Legenda</h3>
+        <div id="legend" class="legend"></div>
+        <hr/>
+        <h4>Filtros</h4>
+        <div id="layer-toggles" class="layer-toggles"></div>
+      </aside>
+      <div id="map" class="mapa-google"></div>
+      <div class="mapa-controles">
+        <button onclick="centralizarMapa()" class="btn-controle">Centralizar</button>
+  <button onclick="alternarTipoMapa(event)" class="btn-controle">Alternar Tipo</button>
+        <button onclick="mostrarTodosMarcadores()" class="btn-controle">Mostrar Todos</button>
+        <button onclick="limparMarcadores()" class="btn-controle">Limpar</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="script.js"></script>
+
+  <!-- Modal 360 -->
+  <div id="modal360" class="modal-360" style="display:none;">
+    <div class="modal-360-backdrop"></div>
+    <div class="modal-360-content">
+      <button id="modal360-close" class="modal-close">✕</button>
+      <h3 id="modal360-title">Visão 360°</h3>
+      <div class="progressive-img" style="position:relative;">
+        <img id="modal360-img-low" class="low-res" src="" alt="360 low res" />
+        <img id="modal360-img-high" class="high-res" src="" alt="360 high res" />
+      </div>
+      <p class="modal-360-caption">Imagem panorâmica gerada automaticamente (fonte: Unsplash).</p>
+    </div>
+  </div>
+
+  <!-- Modal adicionar hotel -->
+  <div id="modalHotel" class="modal-360" style="display:none;">
+    <div class="modal-360-backdrop"></div>
+    <div class="modal-360-content">
+      <button id="modalHotel-close" class="modal-close">✕</button>
+      <h3 id="modalHotel-title">Adicionar Hotel</h3>
+      <form id="form-hotel" onsubmit="adicionarHotel(event)">
+        <input type="hidden" id="hotel-destino" name="destino_nome" />
+        <div><label>Nome do hotel</label><input id="hotel-nome" name="nome" required></div>
+        <div><label>Preço (R$)</label><input id="hotel-preco" name="preco" type="number" required></div>
+        <div><label>Contato</label><input id="hotel-contato" name="contato"></div>
+        <div><label>Site</label><input id="hotel-site" name="site"></div>
+        <div style="margin-top:10px;"><button type="submit" class="btn-adicionar">Adicionar Hotel</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal adicionar restaurante -->
+  <div id="modalRestaurante" class="modal-360" style="display:none;">
+    <div class="modal-360-backdrop"></div>
+    <div class="modal-360-content">
+      <button id="modalRestaurante-close" class="modal-close">✕</button>
+      <h3 id="modalRestaurante-title">Adicionar Restaurante</h3>
+      <form id="form-restaurante" onsubmit="adicionarRestaurante(event)">
+        <input type="hidden" id="rest-destino" name="destino_nome" />
+        <div><label>Nome do restaurante</label><input id="rest-nome" name="nome" required></div>
+        <div><label>Preço médio (R$)</label><input id="rest-preco" name="preco_medio" type="number" required></div>
+        <div><label>Tipo de cozinha</label><input id="rest-tipo" name="tipo_cozinha"></div>
+        <div><label>Contato</label><input id="rest-contato" name="contato"></div>
+        <div><label>Site</label><input id="rest-site" name="site"></div>
+        <div style="margin-top:10px;"><button type="submit" class="btn-adicionar">Adicionar Restaurante</button></div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>
