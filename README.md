@@ -220,3 +220,4 @@ O projeto usa SQLite com uma tabela `destinos` que contém:
 **🎯 Sistema Google Maps implementado com sucesso!**  
 Agora você tem um mapa interativo completo com todas as funcionalidades avançadas para explorar destinos turísticos.
 "# ca" 
+"# ca" 
